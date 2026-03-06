@@ -27,7 +27,7 @@ describe('getPayloadInstance', () => {
     it('throws when DB_TYPE is invalid', async () => {
         vi.stubEnv('DATABASE_TYPE', 'sqlite');
 
-        await expect(getPayloadInstance([])).rejects.toThrow('No or wrong DB_TYPE set');
+        await expect(getPayloadInstance([], [])).rejects.toThrow('No or wrong DB_TYPE set');
 
         vi.unstubAllEnvs();
     });

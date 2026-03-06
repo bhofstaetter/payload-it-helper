@@ -1,12 +1,19 @@
-import type {BasePayload, CollectionConfig, CollectionSlug} from 'payload';
+import type {BasePayload, CollectionConfig, CollectionSlug, GlobalConfig} from 'payload';
 import {afterAll, beforeAll, beforeEach} from 'vitest';
 import {getPayloadInstance} from './getPayloadInstance.js';
 
-export const getTestContextFor = (collections: CollectionConfig[], tsOutputFile?: string) => {
+type TestContextOptions = {
+    collections?: CollectionConfig[];
+    globals?: GlobalConfig[];
+    tsOutputFile?: string;
+};
+
+export const getTestContextFor = (options: TestContextOptions) => {
+    const {collections = [], globals = [], tsOutputFile} = options;
     let payload: BasePayload;
 
     beforeAll(async () => {
-        payload = await getPayloadInstance(collections, tsOutputFile);
+        payload = await getPayloadInstance(collections, globals, tsOutputFile);
     });
 
     beforeEach(async () => {

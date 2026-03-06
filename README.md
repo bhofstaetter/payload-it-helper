@@ -76,7 +76,7 @@ const Posts: CollectionConfig = {
     fields: [{type: 'text', name: 'title'}],
 };
 
-const ctx = getTestContextFor([Posts]);
+const ctx = getTestContextFor({collections: [Posts]});
 
 it('creates and retrieves a document', async () => {
     const created = await ctx.payload.create({
@@ -96,6 +96,32 @@ it('starts each test with a clean database', async () => {
 });
 ```
 
+You can also test globals, or combine both:
+
+```ts
+import type {CollectionConfig, GlobalConfig} from 'payload';
+import {getTestContextFor} from '@bhofstaetter/payloadcms-it-helper';
+
+const Posts: CollectionConfig = {
+    slug: 'posts',
+    fields: [{type: 'text', name: 'title'}],
+};
+
+const Settings: GlobalConfig = {
+    slug: 'settings',
+    fields: [{type: 'text', name: 'siteTitle'}],
+};
+
+// collections only
+const ctx = getTestContextFor({collections: [Posts]});
+
+// globals only
+const ctx = getTestContextFor({globals: [Settings]});
+
+// both
+const ctx = getTestContextFor({collections: [Posts], globals: [Settings]});
+```
+
 ## How It Works
 
 ### Global Setup (`setup` / `teardown`)
@@ -110,16 +136,26 @@ The `setup` function reads `DB_TYPE` from the Vitest project env and starts the 
 It sets `DATABASE_URL` and `DATABASE_TYPE` as process environment variables so the Payload adapter can connect. The
 `teardown` function stops the container.
 
-### `getTestContextFor(collections, tsOutputFile?)`
+### `getTestContextFor(options)`
 
-Registers Vitest lifecycle hooks and returns a context object:
+Registers Vitest lifecycle hooks and returns a context object.
 
-- **`beforeAll`** — initializes a Payload instance with the given collections using the database from the global setup
+**Options:**
+
+| Property       | Type                 | Default    | Description                        |
+|----------------|----------------------|------------|------------------------------------|
+| `collections`  | `CollectionConfig[]` | `[]`       | Collections to register and clean  |
+| `globals`      | `GlobalConfig[]`     | `[]`       | Globals to register                |
+| `tsOutputFile` | `string`             | `/dev/null`| Path to generate Payload types to  |
+
+**Lifecycle hooks:**
+
+- **`beforeAll`** — initializes a Payload instance with the given collections and globals using the database from the global setup
 - **`beforeEach`** — deletes all documents from every provided collection
 - **`afterAll`** — deletes all documents from every provided collection
 - **`ctx.payload`** — getter that returns the `BasePayload` instance for Local API calls
 
-### `getPayloadInstance(collections, tsOutputFile?)`
+### `getPayloadInstance(collections, globals, tsOutputFile?)`
 
 Lower-level function used by `getTestContextFor`. Creates (or returns a cached) Payload instance based on
 `DATABASE_TYPE` and `DATABASE_URL` environment variables. Caches by URL so repeated calls in the same test file reuse
@@ -127,10 +163,10 @@ the same instance.
 
 ### Type Generation
 
-Pass a file path as the second argument to generate Payload types:
+Pass `tsOutputFile` to generate Payload types:
 
 ```ts
-const ctx = getTestContextFor([Posts], './test/payload-types.ts');
+const ctx = getTestContextFor({collections: [Posts], tsOutputFile: './test/payload-types.ts'});
 ```
 
 Defaults to `/dev/null` (disabled).

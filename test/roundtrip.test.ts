@@ -1,5 +1,5 @@
-import type {CollectionConfig} from 'payload';
-import {expect, it} from 'vitest';
+import type {CollectionConfig, GlobalConfig} from 'payload';
+import {describe, expect, it} from 'vitest';
 import {getTestContextFor} from '@/getTestContextFor';
 
 const DummyCollection: CollectionConfig = {
@@ -12,45 +12,51 @@ const DummyCollection: CollectionConfig = {
     ],
 };
 
-const ctx = getTestContextFor([DummyCollection]);
-
-it('has an empty initial database and creates documents (beforeAll/afterAll)', async () => {
-    // prepare
-    const initCount = await ctx.payload.count({collection: 'dummy'});
-
-    expect(initCount.totalDocs).toStrictEqual(0);
-
-    const created = await ctx.payload.create({
-        collection: 'dummy',
-        data: {
-            foo: 'bar',
+const DummyGlobal: GlobalConfig = {
+    slug: 'dummy-global',
+    fields: [
+        {
+            type: 'text',
+            name: 'bar',
         },
-    });
+    ],
+};
 
-    // test
-    const result = await ctx.payload.find({collection: 'dummy'});
-
-    // verify
-    expect(result.totalDocs).toStrictEqual(1);
-    expect(result.docs[0].id).toStrictEqual(created.id);
+const ctx = getTestContextFor({
+    collections: [DummyCollection],
+    globals: [DummyGlobal],
 });
 
-it('has deleted all former entries from the database (beforeEach)', async () => {
-    // prepare
-    const initCount = await ctx.payload.count({collection: 'dummy'});
-    expect(initCount.totalDocs).toStrictEqual(0);
+describe('collections', () => {
+    it('has an empty initial database and creates documents (beforeAll/afterAll)', async () => {
+        const initCount = await ctx.payload.count({collection: 'dummy'});
+        expect(initCount.totalDocs).toStrictEqual(0);
 
-    const created = await ctx.payload.create({
-        collection: 'dummy',
-        data: {
-            foo: 'bar',
-        },
+        const created = await ctx.payload.create({
+            collection: 'dummy',
+            data: {foo: 'bar'},
+        });
+
+        const result = await ctx.payload.find({collection: 'dummy'});
+
+        expect(result.totalDocs).toStrictEqual(1);
+        expect(result.docs[0].id).toStrictEqual(created.id);
     });
 
-    // test
-    const result = await ctx.payload.find({collection: 'dummy'});
+    it('has deleted all former entries from the database (beforeEach)', async () => {
+        const initCount = await ctx.payload.count({collection: 'dummy'});
+        expect(initCount.totalDocs).toStrictEqual(0);
+    });
+});
 
-    // verify
-    expect(result.totalDocs).toStrictEqual(1);
-    expect(result.docs[0].id).toStrictEqual(created.id);
+describe('globals', () => {
+    it('can update and read a global', async () => {
+        await ctx.payload.updateGlobal({
+            slug: 'dummy-global',
+            data: {bar: 'hello'},
+        });
+
+        const result = await ctx.payload.findGlobal({slug: 'dummy-global'});
+        expect(result.bar).toStrictEqual('hello');
+    });
 });

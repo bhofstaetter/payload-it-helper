@@ -20,7 +20,7 @@ export default defineConfig({
             {
                 extends: true,
                 test: {
-                    name: 'integration',
+                    name: 'mongodb',
                     include: ['./test/**/roundtrip.test.ts'],
                     globalSetup: './src/setup.ts',
                     testTimeout: 30000,

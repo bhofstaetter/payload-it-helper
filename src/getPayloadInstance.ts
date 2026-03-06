@@ -1,4 +1,4 @@
-import {type BasePayload, buildConfig, type CollectionConfig, getPayload} from 'payload';
+import {type BasePayload, buildConfig, type CollectionConfig, type GlobalConfig, getPayload} from 'payload';
 import {generateTypes} from 'payload/node';
 
 let cachedPayload: BasePayload | null = null;
@@ -24,7 +24,11 @@ const getDbAdapter = async () => {
     throw new Error('No or wrong DB_TYPE set. Check your vitest project setup.');
 };
 
-export const getPayloadInstance = async (collections: CollectionConfig[], tsOutputFile?: string) => {
+export const getPayloadInstance = async (
+    collections: CollectionConfig[],
+    globals: GlobalConfig[],
+    tsOutputFile?: string,
+) => {
     const currentUrl = process.env.DATABASE_URL || '';
 
     if (cachedPayload && cachedForUrl === currentUrl) {
@@ -33,6 +37,7 @@ export const getPayloadInstance = async (collections: CollectionConfig[], tsOutp
 
     const config = buildConfig({
         collections,
+        globals,
         secret: 'test-secret',
         db: await getDbAdapter(),
         typescript: {
