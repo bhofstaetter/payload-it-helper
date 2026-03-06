@@ -1,8 +1,6 @@
-import {MongoDBContainer, type StartedMongoDBContainer} from '@testcontainers/mongodb';
-import {PostgreSqlContainer, type StartedPostgreSqlContainer} from '@testcontainers/postgresql';
 import type {TestProject} from 'vitest/node';
 
-let container: StartedPostgreSqlContainer | StartedMongoDBContainer;
+let container: {stop(): Promise<unknown>; getConnectionString?(): string; getConnectionUri?(): string};
 
 export const setup = async (project: TestProject) => {
     const dbType = project.config.env.DB_TYPE;
@@ -16,9 +14,10 @@ export const setup = async (project: TestProject) => {
             throw new Error('MONGO_DB_IMAGE is not set. Check your vitest project setup.');
         }
 
+        const {MongoDBContainer} = await import('@testcontainers/mongodb');
         container = await new MongoDBContainer(mongoImage).start();
 
-        process.env.DATABASE_URL = `${container.getConnectionString()}?directConnection=true`;
+        process.env.DATABASE_URL = `${container.getConnectionString?.()}?directConnection=true`;
     } else if (dbType === 'postgres') {
         const postgresImage = project.config.env.POSTGRES_IMAGE;
 
@@ -26,9 +25,10 @@ export const setup = async (project: TestProject) => {
             throw new Error('POSTGRES_IMAGE is not set. Check your vitest project setup.');
         }
 
+        const {PostgreSqlContainer} = await import('@testcontainers/postgresql');
         container = await new PostgreSqlContainer(postgresImage).start();
 
-        process.env.DATABASE_URL = container.getConnectionUri();
+        process.env.DATABASE_URL = container.getConnectionUri?.();
     } else {
         throw new Error('No or wrong DB_TYPE set. Check your vitest project setup.');
     }

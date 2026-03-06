@@ -1,19 +1,19 @@
-import {mongooseAdapter} from '@payloadcms/db-mongodb';
-import {postgresAdapter} from '@payloadcms/db-postgres';
 import {type BasePayload, buildConfig, type CollectionConfig, getPayload} from 'payload';
 import {generateTypes} from 'payload/node';
 
 let cachedPayload: BasePayload | null = null;
 let cachedForUrl: string | null = null;
 
-const getDbAdapter = () => {
+const getDbAdapter = async () => {
     const dbType = process.env.DATABASE_TYPE;
 
     if (dbType === 'mongodb') {
+        const {mongooseAdapter} = await import('@payloadcms/db-mongodb');
         return mongooseAdapter({
             url: process.env.DATABASE_URL || '',
         });
     } else if (dbType === 'postgres') {
+        const {postgresAdapter} = await import('@payloadcms/db-postgres');
         return postgresAdapter({
             pool: {
                 connectionString: process.env.DATABASE_URL || '',
@@ -34,7 +34,7 @@ export const getPayloadInstance = async (collections: CollectionConfig[], tsOutp
     const config = buildConfig({
         collections,
         secret: 'test-secret',
-        db: getDbAdapter(),
+        db: await getDbAdapter(),
         typescript: {
             outputFile: tsOutputFile ?? '/dev/null',
         },
