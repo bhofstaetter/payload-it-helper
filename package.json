@@ -1,6 +1,6 @@
 {
     "name": "@bhofstaetter/payloadcms-it-helper",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Opinionated integration test helpers providing a ready-to-use Payload instance for vitest.",
     "license": "MIT",
     "author": "Benedikt Hofstätter",
@@ -39,25 +39,7 @@
     },
     "peerDependencies": {
         "payload": ">=3",
-        "@payloadcms/db-postgres": ">=3",
-        "@payloadcms/db-mongodb": ">=3",
-        "@testcontainers/postgresql": ">=11",
-        "@testcontainers/mongodb": ">=11",
         "vitest": ">=4"
-    },
-    "peerDependenciesMeta": {
-        "@payloadcms/db-postgres": {
-            "optional": true
-        },
-        "@payloadcms/db-mongodb": {
-            "optional": true
-        },
-        "@testcontainers/postgresql": {
-            "optional": true
-        },
-        "@testcontainers/mongodb": {
-            "optional": true
-        }
     },
     "devDependencies": {
         "@biomejs/biome": "2.4.4",
