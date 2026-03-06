@@ -1,6 +1,6 @@
 {
     "name": "@bhofstaetter/payloadcms-it-helper",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "Opinionated integration test helpers providing a ready-to-use Payload instance for vitest.",
     "license": "MIT",
     "author": "Benedikt Hofstätter",
@@ -30,7 +30,7 @@
         }
     },
     "scripts": {
-        "build": "rm -rf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+        "build": "rm -rf dist && tsc -p tsconfig.build.json",
         "typecheck": "tsc",
         "lint": "biome check",
         "lint:fix": "biome check --fix",
@@ -48,7 +48,6 @@
         "@testcontainers/postgresql": "^11.12.0",
         "@testcontainers/mongodb": "^11.12.0",
         "payload": "3.78.0",
-        "tsc-alias": "^1.8.16",
         "typescript": "^5",
         "vite-tsconfig-paths": "^6.1.1",
         "vitest": "^4.0.18"

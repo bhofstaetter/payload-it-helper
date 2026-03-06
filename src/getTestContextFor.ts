@@ -1,6 +1,6 @@
 import type {BasePayload, CollectionConfig, CollectionSlug} from 'payload';
 import {afterAll, beforeAll, beforeEach} from 'vitest';
-import {getPayloadInstance} from '@/getPayloadInstance';
+import {getPayloadInstance} from './getPayloadInstance.js';
 
 export const getTestContextFor = (collections: CollectionConfig[], tsOutputFile?: string) => {
     let payload: BasePayload;

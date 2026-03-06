@@ -1,3 +1,3 @@
-export {getPayloadInstance} from '@/getPayloadInstance';
-export {getTestContextFor} from '@/getTestContextFor';
-export {setup, teardown} from '@/setup';
+export {getPayloadInstance} from './getPayloadInstance.js';
+export {getTestContextFor} from './getTestContextFor.js';
+export {setup, teardown} from './setup.js';
