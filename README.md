@@ -1,11 +1,11 @@
-# payloadcms-it-helper
+# Payload Integration Test Utils
 
 Opinionated integration test helpers providing a ready-to-use Payload instance for vitest.
 
 ## Installation
 
 ```sh
-npm install -D @bhofstaetter/payloadcms-it-helper
+npm install -D payload-integration-test-utils
 ```
 
 Depending on your used database
@@ -28,7 +28,7 @@ Create a file that re-exports the `setup` and `teardown` functions:
 
 ```ts
 // test/setupIntegrationTest.ts
-export {setup, teardown} from '@bhofstaetter/payloadcms-it-helper';
+export {setup, teardown} from 'payload-integration-test-utils';
 ```
 
 ### 2. Configure Vitest
@@ -69,7 +69,7 @@ Use `getTestContextFor` to get a Payload Local API instance wired to the contain
 // test/integration/posts.test.ts
 import type {CollectionConfig} from 'payload';
 import {expect, it} from 'vitest';
-import {getTestContextFor} from '@bhofstaetter/payloadcms-it-helper';
+import {getTestContextFor} from 'payload-integration-test-utils';
 
 const Posts: CollectionConfig = {
     slug: 'posts',
@@ -100,7 +100,7 @@ You can also test globals, or combine both:
 
 ```ts
 import type {CollectionConfig, GlobalConfig} from 'payload';
-import {getTestContextFor} from '@bhofstaetter/payloadcms-it-helper';
+import {getTestContextFor} from 'payload-integration-test-utils';
 
 const Posts: CollectionConfig = {
     slug: 'posts',
